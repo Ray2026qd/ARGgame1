@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>真相</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&family=JetBrains+Mono:wght@400&display=swap');
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: #000;
+    color: #ccc;
+    overflow-x: hidden;
+  }
+  
+  /* 开场黑屏 */
+  .intro-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: #000;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 2s;
+  }
+  
+  .intro-overlay.fade-out {
+    opacity: 0;
+    pointer-events: none;
+  }
+  
+  .intro-text {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 24px;
+    color: #fff;
+    text-align: center;
+    line-height: 2.2;
+    max-width: 600px;
+    padding: 40px;
+  }
+  
+  .intro-text .line {
+    opacity: 0;
+    transform: translateY(10px);
+    animation: fadeInLine 1s forwards;
+  }
+  
+  .intro-text .line:nth-child(1) { animation-delay: 0.5s; }
+  .intro-text .line:nth-child(2) { animation-delay: 2s; }
+  .intro-text .line:nth-child(3) { animation-delay: 3.5s; }
+  .intro-text .line:nth-child(4) { animation-delay: 5s; }
+  .intro-text .line:nth-child(5) { animation-delay: 7s; color: #ff0040; }
+  
+  @keyframes fadeInLine {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .intro-continue {
+    margin-top: 40px;
+    font-size: 12px;
+    color: #333;
+    cursor: pointer;
+    opacity: 0;
+    animation: fadeInLine 1s forwards;
+    animation-delay: 9s;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 2px;
+    border: 1px solid #222;
+    padding: 10px 24px;
+    transition: all 0.5s;
+  }
+  
+  .intro-continue:hover {
+    color: #ff0040;
+    border-color: #ff0040;
+  }
+  
+  /* 真相内容 */
+  .truth-content {
+    display: none;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 80px 40px;
+  }
+  
+  .truth-content.active { display: block; }
+  
+  .chapter {
+    margin-bottom: 80px;
+  }
+  
+  .chapter-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #ff0040;
+    letter-spacing: 4px;
+    margin-bottom: 16px;
+    opacity: 0.6;
+  }
+  
+  .chapter-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 32px;
+    color: #fff;
+    margin-bottom: 32px;
+    line-height: 1.4;
+  }
+  
+  .chapter-text {
+    font-size: 15px;
+    line-height: 2.2;
+    color: #999;
+  }
+  
+  .chapter-text strong {
+    color: #fff;
+  }
+  
+  .chapter-text .highlight {
+    color: #ff0040;
+    font-weight: 500;
+  }
+  
+  .chapter-text .gold {
+    color: #d4a34c;
+  }
+  
+  /* 日志条目 */
+  .journal-entry {
+    background: rgba(255,0,64,0.03);
+    border-left: 2px solid #ff0040;
+    padding: 24px 32px;
+    margin: 24px 0;
+    font-size: 14px;
+    line-height: 2;
+    color: #bbb;
+  }
+  
+  .journal-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: #ff0040;
+    margin-bottom: 12px;
+    opacity: 0.7;
+  }
+  
+  /* 证据卡片 */
+  .evidence-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 32px;
+    margin: 24px 0;
+  }
+  
+  .evidence-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: #ff0040;
+    letter-spacing: 3px;
+    margin-bottom: 16px;
+  }
+  
+  .evidence-content {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    color: #888;
+  }
+  
+  .evidence-content .redacted {
+    background: #ff0040;
+    color: #ff0040;
+    padding: 0 4px;
+    cursor: pointer;
+    transition: all 0.3s;
+    user-select: none;
+  }
+  
+  .evidence-content .redacted:hover {
+    background: transparent;
+    color: #ff0040;
+  }
+  
+  /* 分隔线 */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,0,64,0.3), transparent);
+    margin: 60px 0;
+  }
+  
+  /* 最终信息 */
+  .final-message {
+    text-align: center;
+    padding: 80px 40px;
+    margin-top: 40px;
+  }
+  
+  .final-message h2 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 40px;
+    color: #fff;
+    margin-bottom: 24px;
+    letter-spacing: 6px;
+  }
+  
+  .final-message p {
+    font-size: 16px;
+    color: #666;
+    line-height: 2;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+  
+  .final-message .credits {
+    margin-top: 60px;
+    font-size: 12px;
+    color: #333;
+    line-height: 2;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  
+  /* 彩蛋区域 */
+  .easter-egg {
+    margin-top: 40px;
+    padding: 20px;
+    text-align: center;
+  }
+  
+  .easter-egg input {
+    background: transparent;
+    border: 1px solid #222;
+    color: #666;
+    padding: 8px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    text-align: center;
+    width: 200px;
+    letter-spacing: 2px;
+  }
+  
+  .easter-egg input:focus {
+    outline: none;
+    border-color: #d4a34c;
+  }
+  
+  .easter-egg-result {
+    margin-top: 12px;
+    font-size: 12px;
+    color: #333;
+    min-height: 20px;
+  }
+</style>
+</head>
+<body>
+
+<!-- 开场动画 -->
+<div class="intro-overlay" id="introOverlay">
+  <div class="intro-text">
+    <div class="line">你找到了陈默留下的所有线索。</div>
+    <div class="line">你闯入了不该看到的地方。</div>
+    <div class="line">你看到了源生生物科技的黑暗秘密。</div>
+    <div class="line">现在，是时候知道全部的真相了。</div>
+    <div class="line">准备好了吗？</div>
+  </div>
+  <div class="intro-continue" onclick="showTruth()">[ 点击进入真相 ]</div>
+</div>
+
+<!-- 真相内容 -->
+<div class="truth-content" id="truthContent">
+  
+  <!-- 第一章：陈默的故事 -->
+  <div class="chapter">
+    <div class="chapter-number">CHAPTER I</div>
+    <div class="chapter-title">陈默的故事</div>
+    <div class="chapter-text">
+      <strong>陈默</strong>，34岁，源生生物科技高级研究员，基因治疗领域的青年才俊。2023年加入源生，负责<span class="highlight">Project C.M.</span>——一项号称将攻克囊性纤维化的基因编辑治疗方案。
+      <br><br>
+      最初，陈默坚信这项研究将改变数百万人的命运。但随着实验深入，她发现真相远比宣传的残酷：<span class="highlight">受试者从未被告知风险</span>。所谓的"志愿者"，不过是被以免费治疗为诱饵骗来的低收入患者。
+      <br><br>
+      更令人震惊的是，<span class="highlight">实验的真实目的并非治疗疾病</span>。Project C.M. 的核心目标，是开发一种可以精准编辑人类胚胎基因的技术——一种可以被用于"设计婴儿"的武器级生物技术。
+    </div>
+  </div>
+  
+  <div class="divider"></div>
+  
+  <!-- 第二章：证据 -->
+  <div class="chapter">
+    <div class="chapter-number">CHAPTER II</div>
+    <div class="chapter-title">证据</div>
+    
+    <div class="journal-entry">
+      <div class="journal-date">2024-08-15 · 陈默私人日记</div>
+      今天我偷看了B7培养舱的真实记录。<span class="highlight">7号受试者</span>——一个14岁的女孩——在第14次基因编辑后出现了严重的免疫风暴。她的父母被告知"治疗出现了正常的不良反应"，但内部记录显示，她的<span class="highlight">肝功能已经不可逆转地衰竭</span>。<br><br>
+      他们没有停止。他们甚至没有减慢速度。<span class="highlight">21号受试者在同一周被推上了手术台。</span>
+    </div>
+    
+    <div class="evidence-card">
+      <div class="evidence-label">📄 证据文件 #EB-2024-071421</div>
+      <div class="evidence-content">
+        受试者编号：<span class="redacted">07-1421（未成年，姓名已涂销）</span><br>
+        实验次数：14次<br>
+        副作用等级：<span class="highlight">严重（SEVERE）</span><br>
+        知情同意：无<br>
+        伦理审查：<span class="redacted">伪造</span><br>
+        当前状态：<span class="redacted">转入秘密康复设施，对外宣称"出院"</span><br>
+        <br>
+        负责人：王建伟<br>
+        审批人：<span class="redacted">源生集团董事会</span>
+      </div>
+    </div>
+    
+    <div class="journal-entry">
+      <div class="journal-date">2024-11-06 · 陈默最后一条日记</div>
+      我已经向管理层发出了最后通牒。他们不会回应的，我知道。<br><br>
+      所以我做了一个决定：我将所有证据碎片化，分散到互联网的各个角落。在<span class="gold">植物</span>中，在<span class="gold">天气</span>里，在<span class="gold">书本</span>间。<br><br>
+      每一个碎片看起来都微不足道，但当它们被拼凑在一起时——<br><br>
+      <strong>真相将无法被否认。</strong>
+    </div>
+  </div>
+  
+  <div class="divider"></div>
+  
+  <!-- 第三章：失踪 -->
+  <div class="chapter">
+    <div class="chapter-number">CHAPTER III</div>
+    <div class="chapter-title">失踪</div>
+    <div class="chapter-text">
+      2024年11月7日凌晨3:17，源生大厦B7培养舱的监控摄像头记录到陈默最后一次出现的画面。她带着一个U盘进入培养舱区域，<span class="highlight">此后再未出现</span>。
+      <br><br>
+      源生生物科技对外宣称陈默"因个人原因离职"。她的手机号被注销，社交媒体被清空，公寓被退租——一切痕迹被系统性地抹除。
+      <br><br>
+      但陈默预见到了这一切。
+      <br><br>
+      在消失之前，她在互联网上留下了三处精心设计的线索：<br><br>
+      🌿 <span class="gold">绿叶植物店</span> —— 密码的第一段：创世之始（GENESIS）<br>
+      📡 <span class="gold">城市气象站</span> —— 密码的第二段：受试者编号（71421）<br>
+      📚 <span class="gold">旧书回收站</span> —— 密码的第三段：沉默的真相（SILENCE）
+      <br><br>
+      三段密码组合：<strong style="color:#ff0040;font-family:'JetBrains Mono',monospace;letter-spacing:2px;">GENESIS-71421-SILENCE</strong>
+      <br><br>
+      你已经用这个密码打开了源生生物科技的内网。你已经看到了那些不该被看到的邮件和实验日志。
+      <br><br>
+      而<strong>陈默本人</strong>，至今下落不明。
+    </div>
+  </div>
+  
+  <div class="divider"></div>
+  
+  <!-- 第四章：你的选择 -->
+  <div class="chapter">
+    <div class="chapter-number">CHAPTER IV</div>
+    <div class="chapter-title">你的选择</div>
+    <div class="chapter-text">
+      现在，你知道了真相。<br><br>
+      源生生物科技以治疗之名，行人体实验之实。受试者被欺骗、被伤害、被消失。一个试图揭露真相的研究员，至今生死未卜。<br><br>
+      而你——一个偶然闯入的陌生人——手中握着足以撼动一切的证据。<br><br>
+      <span class="highlight">你会怎么做？</span><br><br>
+      沉默？还是发声？<br><br>
+      这个问题的答案，不属于这个网站。它属于你。
+    </div>
+  </div>
+  
+  <!-- 最终信息 -->
+  <div class="final-message">
+    <h2>沉默不是答案</h2>
+    <p>
+      致每一个走到这里的人：<br>
+      感谢你没有在半途放弃。<br>
+      感谢你选择了真相。<br><br>
+      <strong>—— 陈默</strong>
+    </p>
+    
+    <div class="easter-egg">
+      <input type="text" id="easterInput" placeholder="输入陈默的名字..." spellcheck="false">
+      <div class="easter-egg-result" id="easterResult"></div>
+    </div>
+    
+    <div class="credits">
+      PROJECT SILENCE · ARG 解谜游戏<br>
+      设计 · 剧情 · 开发<br><br>
+      🔐 密码：GENESIS-71421-SILENCE<br>
+      🌿 greenleaf.html · 📡 weather.html · 📚 books.html<br>
+      🔒 yuansheng.html · 👁 truth.html<br><br>
+      <span style="color:#222;">这不是真实的。但类似的事，每天都在发生。</span>
+    </div>
+  </div>
+  
+</div>
+
+<script>
+function showTruth() {
+  document.getElementById('introOverlay').classList.add('fade-out');
+  setTimeout(() => {
+    document.getElementById('introOverlay').style.display = 'none';
+    document.getElementById('truthContent').classList.add('active');
+    window.scrollTo(0, 0);
+  }, 2000);
+}
+
+// ★★★ 彩蛋：输入陈默的名字触发特殊消息 ★★★
+document.getElementById('easterInput').addEventListener('input', (e) => {
+  const val = e.target.value.trim();
+  if (val === '陈默' || val === 'Chen Mo' || val === 'chenmo') {
+    document.getElementById('easterResult').innerHTML = 
+      '<span style="color:#d4a34c;">💡 你在寻找陈默？也许她从未离开。<br>也许她就在每一个选择发声的人心中。<br><br>' +
+      '又或者——<br><br>' +
+      '她只是换了一种方式，继续战斗。</span>';
+  } else if (val.toUpperCase() === 'SILENCE') {
+    document.getElementById('easterResult').innerHTML = 
+      '<span style="color:#ff0040;">沉默从来不是她的选择。也不应该是你的。</span>';
+  }
+});
+
+// ★★★ ARG隐藏：控制台最终信息 ★★★
+console.log('%c 👁 你已经看到了真相 ', 'background: #ff0040; color: #000; font-size: 18px; padding: 8px;');
+console.log('%c 陈默的下落仍然是个谜。但她的声音，已经通过你延续了下来。', 'color: #ff0040; font-size: 13px;');
+console.log('%c GENESIS-71421-SILENCE', 'color: #d4a34c; font-family: monospace; font-size: 14px;');
+</script>
+
+</body>
+</html>

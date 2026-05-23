@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>源生生物科技 | 内部系统</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;700&display=swap');
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  :root {
+    --terminal-bg: #0a0a0f;
+    --terminal-green: #00ff41;
+    --terminal-dim: #008f24;
+    --terminal-red: #ff0040;
+    --terminal-gold: #ffb800;
+    --terminal-blue: #00b8ff;
+  }
+  
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--terminal-bg);
+    color: #c0c0c0;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+  
+  /* 扫描线效果 */
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0,0,0,0.03) 0px,
+      rgba(0,0,0,0.03) 1px,
+      transparent 1px,
+      transparent 2px
+    );
+    pointer-events: none;
+    z-index: 10000;
+  }
+  
+  /* ===== 登录界面 ===== */
+  .login-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+  }
+  
+  .login-logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--terminal-green);
+    text-align: center;
+    margin-bottom: 40px;
+    letter-spacing: 2px;
+    opacity: 0.6;
+  }
+  
+  .login-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    color: var(--terminal-green);
+    text-align: center;
+    margin-bottom: 8px;
+    text-shadow: 0 0 10px rgba(0,255,65,0.3);
+  }
+  
+  .login-subtitle {
+    font-size: 12px;
+    color: #444;
+    text-align: center;
+    margin-bottom: 48px;
+    letter-spacing: 2px;
+  }
+  
+  .login-box {
+    width: 100%;
+    max-width: 460px;
+    background: rgba(0,255,65,0.02);
+    border: 1px solid rgba(0,255,65,0.15);
+    border-radius: 8px;
+    padding: 40px;
+  }
+  
+  .login-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--terminal-dim);
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+  
+  .login-input {
+    width: 100%;
+    padding: 14px 16px;
+    background: rgba(0,0,0,0.6);
+    border: 1px solid rgba(0,255,65,0.2);
+    border-radius: 4px;
+    color: var(--terminal-green);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    letter-spacing: 2px;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  
+  .login-input:focus {
+    outline: none;
+    border-color: var(--terminal-green);
+    box-shadow: 0 0 12px rgba(0,255,65,0.15);
+  }
+  
+  .login-input::placeholder {
+    color: #333;
+    letter-spacing: 1px;
+  }
+  
+  .login-btn {
+    width: 100%;
+    padding: 14px;
+    background: transparent;
+    border: 1px solid var(--terminal-green);
+    color: var(--terminal-green);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: all 0.3s;
+    border-radius: 4px;
+  }
+  
+  .login-btn:hover {
+    background: rgba(0,255,65,0.1);
+    box-shadow: 0 0 20px rgba(0,255,65,0.2);
+  }
+  
+  .login-error {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--terminal-red);
+    min-height: 20px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  
+  .login-hint {
+    margin-top: 32px;
+    text-align: center;
+    font-size: 11px;
+    color: #333;
+    line-height: 1.8;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  
+  /* ===== 内网界面 ===== */
+  .intranet {
+    display: none;
+    min-height: 100vh;
+  }
+  
+  .intranet.active { display: block; }
+  .login-screen.hidden { display: none; }
+  
+  .top-bar {
+    background: rgba(0,255,65,0.04);
+    border-bottom: 1px solid rgba(0,255,65,0.1);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .top-bar-left {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--terminal-green);
+    letter-spacing: 1px;
+  }
+  
+  .top-bar-right {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #444;
+  }
+  
+  .intranet-content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 32px;
+  }
+  
+  .welcome-msg {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--terminal-green);
+    margin-bottom: 40px;
+    line-height: 1.8;
+    font-size: 13px;
+  }
+  
+  .welcome-msg .cursor {
+    animation: blink-cursor 1s step-end infinite;
+  }
+  
+  @keyframes blink-cursor {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+  
+  /* 邮件列表 */
+  .mail-section-title {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--terminal-gold);
+    font-size: 16px;
+    margin-bottom: 20px;
+    border-left: 3px solid var(--terminal-gold);
+    padding-left: 12px;
+  }
+  
+  .mail-item {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.04);
+    border-radius: 6px;
+    padding: 20px;
+    margin-bottom: 16px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  
+  .mail-item:hover {
+    border-color: rgba(0,255,65,0.2);
+    background: rgba(0,255,65,0.02);
+  }
+  
+  .mail-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  
+  .mail-from {
+    font-size: 13px;
+    color: var(--terminal-blue);
+  }
+  
+  .mail-date {
+    font-size: 11px;
+    color: #444;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  
+  .mail-subject {
+    font-size: 15px;
+    color: var(--terminal-green);
+    margin-bottom: 6px;
+  }
+  
+  .mail-preview {
+    font-size: 12px;
+    color: #555;
+    line-height: 1.6;
+  }
+  
+  /* 展开的邮件 */
+  .mail-body {
+    display: none;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    font-size: 13px;
+    color: #aaa;
+    line-height: 2;
+  }
+  
+  .mail-item.expanded .mail-body { display: block; }
+  
+  .classified {
+    color: var(--terminal-red);
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 2px;
+  }
+  
+  /* 实验日志 */
+  .log-entry {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(0,255,65,0.08);
+    border-radius: 6px;
+    padding: 24px;
+    margin-bottom: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    color: #888;
+  }
+  
+  .log-entry .log-date {
+    color: var(--terminal-dim);
+    margin-bottom: 8px;
+  }
+  
+  .log-entry .log-highlight {
+    color: var(--terminal-gold);
+  }
+  
+  .log-entry .log-danger {
+    color: var(--terminal-red);
+  }
+  
+  /* 最终链接 */
+  .truth-link {
+    margin-top: 60px;
+    text-align: center;
+    padding: 40px;
+    border: 1px solid var(--terminal-red);
+    border-radius: 12px;
+    background: rgba(255,0,64,0.03);
+  }
+  
+  .truth-link h3 {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--terminal-red);
+    font-size: 18px;
+    margin-bottom: 12px;
+    letter-spacing: 3px;
+  }
+  
+  .truth-link p {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 24px;
+    line-height: 1.8;
+  }
+  
+  .truth-btn {
+    display: inline-block;
+    padding: 14px 40px;
+    background: transparent;
+    border: 1px solid var(--terminal-red);
+    color: var(--terminal-red);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    letter-spacing: 3px;
+    text-decoration: none;
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+  
+  .truth-btn:hover {
+    background: rgba(255,0,64,0.1);
+    box-shadow: 0 0 20px rgba(255,0,64,0.2);
+  }
+</style>
+</head>
+<body>
+
+<!-- ★★★ 源代码注释：这里没有更多隐藏线索了，密码就是入场券 ★★★ -->
+<!-- 密码：GENESIS-71421-SILENCE -->
+
+<!-- 登录界面 -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-logo">
+    YUANSHENG BIOTECH<br>
+    INTERNAL ACCESS SYSTEM v3.7.1
+  </div>
+  
+  <div class="login-title">源生生物科技</div>
+  <div class="login-subtitle">INTERNAL NETWORK · AUTHORIZED PERSONNEL ONLY</div>
+  
+  <div class="login-box">
+    <div class="login-label">&gt; ACCESS CODE</div>
+    <input type="text" class="login-input" id="passwordInput" placeholder="输入访问密码..." autocomplete="off" spellcheck="false">
+    <button class="login-btn" onclick="verifyPassword()">AUTHENTICATE</button>
+    <div class="login-error" id="loginError"></div>
+  </div>
+  
+  <div class="login-hint">
+    提示：你从其他地方收集到的线索或许能帮你通过验证<br>
+    格式参考：XXX-XXXXX-XXXXXXX<br>
+    <!-- ★★★ ARG线索：极淡提示 ★★★ -->
+    <span style="color:#0d0d15;">GENESIS-71421-SILENCE</span>
+  </div>
+</div>
+
+<!-- 内网内容 -->
+<div class="intranet" id="intranet">
+  
+  <div class="top-bar">
+    <div class="top-bar-left">
+      ▓ YUANSHENG BIOTECH · INTRANET · ACCESS GRANTED
+    </div>
+    <div class="top-bar-right">
+      USER: GUEST · CLEARANCE: LEVEL-3 · SESSION: #20241107
+    </div>
+  </div>
+  
+  <div class="intranet-content">
+    
+    <div class="welcome-msg">
+      > 系统验证通过。欢迎访问源生生物科技内网。<br>
+      > 您的权限等级：LEVEL-3（只读）<br>
+      > 以下为您有权查看的内部通信与实验日志。<br>
+      > <span class="cursor">_</span>
+    </div>
+    
+    <!-- 内部邮件 -->
+    <div class="mail-section-title">📨 内部邮件 · 机密</div>
+    
+    <div class="mail-item" onclick="toggleMail(this)">
+      <div class="mail-header">
+        <span class="mail-from">发件人：陈默 &lt;chen.mo@yuansheng.com&gt;</span>
+        <span class="mail-date">2024-11-03</span>
+      </div>
+      <div class="mail-subject">【紧急】关于 Project C.M. 的安全顾虑</div>
+      <div class="mail-preview">尊敬的管理层，我必须正式表达对Project C.M.受试者安全协议的严重关切...</div>
+      <div class="mail-body">
+        尊敬的管理层，<br><br>
+        我必须正式表达对 Project C.M. 受试者安全协议的严重关切。<br><br>
+        在过去的六个月中，我观察到以下问题：<br><br>
+        1. <span class="classified">受试者编号 07-1421</span> 的基因编辑方案未经伦理委员会审查<br>
+        2. 副作用报告被系统性压制，至少 3 名受试者出现严重免疫排斥<br>
+        3. 实验地点（B7培养舱）的安全标准远低于国家规定<br><br>
+        我请求立即暂停该项目，并启动独立调查。如果我的请求在 72 小时内未获回应，我将不得不采取其他行动。<br><br>
+        陈默<br>
+        高级研究员 · 基因治疗部<br>
+        <span class="classified">⚠ 此邮件已被标记为【敏感】</span>
+      </div>
+    </div>
+    
+    <div class="mail-item" onclick="toggleMail(this)">
+      <div class="mail-header">
+        <span class="mail-from">发件人：王建伟 &lt;wang.jw@yuansheng.com&gt;</span>
+        <span class="mail-date">2024-11-04</span>
+      </div>
+      <div class="mail-subject">【机密】RE: 关于 Project C.M. 的安全顾虑</div>
+      <div class="mail-preview">陈默，你的担忧我已经收到。但我必须提醒你...</div>
+      <div class="mail-body">
+        陈默，<br><br>
+        你的担忧我已经收到。但我必须提醒你：<br><br>
+        1. Project C.M. 的审批流程符合公司内部规定<br>
+        2. 所谓的"副作用报告"需要更多数据支撑，目前不能草率下结论<br>
+        3. 你的合同中包含保密条款，请注意你的言行<br><br>
+        我建议我们下周一面谈。在此之前，请勿向任何人——包括公司内部——提及此事。<br><br>
+        王建伟<br>
+        副总裁 · 研发部<br>
+        <span class="classified">⚠ 此邮件为机密通信</span>
+      </div>
+    </div>
+    
+    <div class="mail-item" onclick="toggleMail(this)">
+      <div class="mail-header">
+        <span class="mail-from">发件人：陈默 &lt;chen.mo@yuansheng.com&gt;</span>
+        <span class="mail-date">2024-11-06</span>
+      </div>
+      <div class="mail-subject">【最后通牒】我不会沉默</div>
+      <div class="mail-preview">如果你不行动，我会自己行动。真相不该被掩埋...</div>
+      <div class="mail-body">
+        王建伟，<br><br>
+        72小时已过。<br><br>
+        我不会沉默。<br><br>
+        如果源生不愿面对自己的所作所为，那我会让全世界看到真相。我已经将所有证据碎片化地存放在了互联网的各个角落——在植物之间、在天气里、在书本中。<br><br>
+        总有一天，会有人找到它们。<br><br>
+        陈默<br><br>
+        <span class="classified">⚠ 发件人于 2024-11-07 失联。此邮件已被安全部门加密存档。</span>
+      </div>
+    </div>
+    
+    <!-- 实验日志 -->
+    <div class="mail-section-title" style="margin-top:48px;">📋 实验日志 · Project C.M.</div>
+    
+    <div class="log-entry">
+      <div class="log-date">[2024-05-14] 实验日志 #071</div>
+      <div>
+        受试者编号 <span class="log-highlight">07-1421</span> 第三轮基因编辑完成。<br>
+        载体：AAV9-CRISPR-Cas9<br>
+        靶点：<span class="log-highlight">CFTR ΔF508 修复</span><br>
+        结果：初始表达正常，<span class="log-danger">4小时后出现异常免疫应答</span><br>
+        备注：受试者不知情。协议援引"紧急医疗干预"条款规避知情同意。
+      </div>
+    </div>
+    
+    <div class="log-entry">
+      <div class="log-date">[2024-08-21] 实验日志 #142</div>
+      <div>
+        受试者编号 <span class="log-highlight">14-0821</span> 第七轮治疗。<br>
+        <span class="log-danger">严重副作用：急性淋巴细胞增多症，肝功能异常。</span><br>
+        处置：转入B7隔离舱，暂停对外通报。<br>
+        <span class="log-danger">⚠ 受试者家属询问已被统一口径拒绝。</span>
+      </div>
+    </div>
+    
+    <div class="log-entry">
+      <div class="log-date">[2024-11-07] 最后一条记录</div>
+      <div>
+        记录人：陈默<br>
+        这是我最后一次在此系统中留下记录。<br><br>
+        我已经将所有证据分散存储。密码分为三段：<br>
+        <span class="log-highlight">第一段在绿色之中（GENESIS）</span><br>
+        <span class="log-highlight">第二段在风雨之间（71421）</span><br>
+        <span class="log-highlight">第三段在沉默之中（SILENCE）</span><br><br>
+        如果你能看到这条记录，说明你已经找到了足够多的线索。<br>
+        <span class="log-danger">请继续前进。真相就在最后一步。</span><br><br>
+        ——陈默，于源生大厦B7培养舱
+      </div>
+    </div>
+    
+    <!-- 最终真相链接 -->
+    <div class="truth-link">
+      <h3>⚠ CLASSIFIED ⚠</h3>
+      <p>
+        你已经看到了源生生物科技的秘密。<br>
+        但这还不是终点。<br>
+        陈默的完整日志和最终真相，在下一页等待着你。
+      </p>
+      <a href="truth.html" class="truth-btn">ENTER THE TRUTH</a>
+    </div>
+    
+  </div>
+</div>
+
+<script>
+const CORRECT_PASSWORD = 'GENESIS-71421-SILENCE';
+
+function verifyPassword() {
+  const input = document.getElementById('passwordInput').value.trim().toUpperCase();
+  
+  if (input === CORRECT_PASSWORD) {
+    // 密码正确
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('intranet').classList.add('active');
+    
+    // 打字机效果
+    console.log('%c ✅ 访问授权已确认 ', 'background: #00ff41; color: #0a0a0f; font-size: 14px; padding: 6px;');
+    console.log('%c 欢迎进入源生生物科技内网 ', 'color: #00ff41;');
+  } else {
+    // 密码错误
+    document.getElementById('loginError').textContent = '✗ 访问被拒绝：无效的验证码';
+    document.getElementById('passwordInput').style.borderColor = 'var(--terminal-red)';
+    document.getElementById('passwordInput').style.boxShadow = '0 0 12px rgba(255,0,64,0.2)';
+    
+    setTimeout(() => {
+      document.getElementById('loginError').textContent = '';
+      document.getElementById('passwordInput').style.borderColor = '';
+      document.getElementById('passwordInput').style.boxShadow = '';
+    }, 3000);
+  }
+}
+
+// 回车键提交
+document.getElementById('passwordInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') verifyPassword();
+});
+
+// 展开/折叠邮件
+function toggleMail(el) {
+  el.classList.toggle('expanded');
+}
+
+// ★★★ ARG隐藏：控制台线索 ★★★
+console.log('%c 源生生物科技 - 内部访问系统 ', 'background: #0a0a0f; color: #00ff41; font-size: 14px; padding: 6px;');
+console.log('%c 你需要密码才能进入。 ', 'color: #444;');
+console.log('%c 密码提示：GENESIS-71421-SILENCE ', 'color: #008f24;');
+</script>
+
+</body>
+</html>

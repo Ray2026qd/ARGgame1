@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>城市气象站 | 实时天气数据</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;700&display=swap');
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  :root {
+    --bg-dark: #0a1628;
+    --bg-mid: #0f2847;
+    --accent-blue: #4fc3f7;
+    --accent-gold: #f9a825;
+    --text-main: #e8f0fe;
+  }
+  
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--bg-dark);
+    color: var(--text-main);
+    overflow-x: hidden;
+  }
+  
+  /* ★★★ ARG隐藏：摩斯密码背景闪烁 ★★★ */
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: transparent;
+    pointer-events: none;
+    z-index: 9999;
+  }
+  
+  header {
+    background: linear-gradient(180deg, #0d1f3c 0%, var(--bg-dark) 100%);
+    padding: 24px 40px;
+    border-bottom: 1px solid rgba(79,195,247,0.15);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .header-left { display: flex; align-items: center; gap: 16px; }
+  .logo-icon { font-size: 32px; }
+  .site-title { font-family: 'Noto Serif SC', serif; font-size: 22px; letter-spacing: 3px; }
+  .site-subtitle { font-size: 11px; opacity: 0.4; letter-spacing: 1px; margin-top: 2px; }
+  
+  .header-right { display: flex; gap: 24px; }
+  .header-right a {
+    color: var(--accent-blue);
+    text-decoration: none;
+    font-size: 13px;
+    opacity: 0.7;
+    transition: opacity 0.3s;
+  }
+  .header-right a:hover { opacity: 1; }
+  
+  /* 实时数据条 */
+  .data-bar {
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    padding: 20px;
+    background: rgba(79,195,247,0.04);
+    border-bottom: 1px solid rgba(79,195,247,0.08);
+    font-size: 13px;
+  }
+  
+  .data-item { text-align: center; }
+  .data-label { opacity: 0.5; font-size: 11px; margin-bottom: 4px; }
+  .data-value { color: var(--accent-blue); font-size: 18px; font-weight: 700; }
+  
+  /* 主内容 */
+  .main-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 60px 40px;
+  }
+  
+  .page-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 36px;
+    text-align: center;
+    margin-bottom: 8px;
+    letter-spacing: 4px;
+  }
+  
+  .page-subtitle {
+    text-align: center;
+    opacity: 0.4;
+    font-size: 14px;
+    margin-bottom: 60px;
+  }
+  
+  /* 天气卡片 */
+  .weather-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 20px;
+    margin-bottom: 60px;
+  }
+  
+  .weather-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(79,195,247,0.1);
+    border-radius: 12px;
+    padding: 24px 16px;
+    text-align: center;
+    transition: all 0.3s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .weather-card:hover {
+    border-color: var(--accent-blue);
+    background: rgba(79,195,247,0.06);
+  }
+  
+  .weather-day { font-size: 13px; opacity: 0.6; margin-bottom: 12px; }
+  .weather-icon { font-size: 48px; margin-bottom: 12px; }
+  .weather-temp { font-size: 24px; font-weight: 700; color: var(--accent-blue); }
+  .weather-desc { font-size: 12px; opacity: 0.5; margin-top: 8px; }
+  
+  /* ★★★ ARG隐藏：异常天气卡片 ★★★ */
+  .weather-card.abnormal {
+    border-color: var(--accent-gold);
+    animation: subtle-glow 3s ease-in-out infinite;
+  }
+  
+  @keyframes subtle-glow {
+    0%, 100% { box-shadow: 0 0 0 rgba(249,168,37,0); }
+    50% { box-shadow: 0 0 20px rgba(249,168,37,0.15); }
+  }
+  
+  .weather-card.abnormal .weather-icon::after {
+    content: ' ⚠';
+    font-size: 14px;
+    color: var(--accent-gold);
+  }
+  
+  /* ★★★ ARG隐藏：点击异常卡片显示隐藏面板 ★★★ */
+  .hidden-panel {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--bg-mid);
+    border: 1px solid var(--accent-gold);
+    border-radius: 16px;
+    padding: 40px;
+    z-index: 1000;
+    max-width: 500px;
+    text-align: center;
+  }
+  
+  .hidden-panel.show { display: block; }
+  .hidden-panel h3 { color: var(--accent-gold); font-size: 20px; margin-bottom: 16px; }
+  .hidden-panel p { line-height: 1.8; font-size: 14px; opacity: 0.8; }
+  .hidden-panel .close-btn {
+    margin-top: 20px;
+    padding: 8px 24px;
+    background: var(--accent-gold);
+    color: var(--bg-dark);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  
+  .overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 999;
+  }
+  .overlay.show { display: block; }
+  
+  /* 数据表格 */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 40px;
+  }
+  
+  .data-table th {
+    text-align: left;
+    padding: 12px 16px;
+    font-size: 12px;
+    opacity: 0.5;
+    border-bottom: 1px solid rgba(79,195,247,0.1);
+    letter-spacing: 1px;
+  }
+  
+  .data-table td {
+    padding: 16px;
+    border-bottom: 1px solid rgba(79,195,247,0.05);
+    font-size: 14px;
+  }
+  
+  .data-table tr:hover td {
+    background: rgba(79,195,247,0.03);
+  }
+  
+  /* ★★★ ARG隐藏：表格中的异常数据行 ★★★ */
+  .data-table tr.suspicious td {
+    color: var(--accent-gold);
+    font-weight: 500;
+  }
+  
+  /* 页脚 */
+  footer {
+    text-align: center;
+    padding: 40px;
+    border-top: 1px solid rgba(79,195,247,0.08);
+    font-size: 12px;
+    opacity: 0.3;
+  }
+  
+  /* ★★★ ARG隐藏：摩斯密码闪烁灯 ★★★ */
+  .morse-light {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-gold);
+    z-index: 10000;
+    animation: morse-blink 5s step-end infinite;
+  }
+  
+  @keyframes morse-blink {
+    /* · · · — — — · · ·  (SOS) */
+    0%, 10%, 20% { opacity: 1; box-shadow: 0 0 6px var(--accent-gold); }
+    5%, 15%, 25% { opacity: 0; }
+    30%, 50%, 70% { opacity: 1; box-shadow: 0 0 6px var(--accent-gold); }
+    40%, 60%, 80% { opacity: 0; }
+    75%, 85%, 95% { opacity: 1; box-shadow: 0 0 6px var(--accent-gold); }
+    78%, 88%, 98% { opacity: 0; }
+    100% { opacity: 0; }
+  }
+  
+  /* ★★★ ARG隐藏：选中文字显示隐藏内容 ★★★ */
+  .hidden-coordinates {
+    color: rgba(79,195,247,0.02);
+    user-select: all;
+    cursor: default;
+  }
+  .hidden-coordinates::selection {
+    background: var(--accent-gold);
+    color: var(--bg-dark);
+  }
+</style>
+</head>
+<body>
+
+<!-- ★★★ ARG线索：源代码注释 ★★★ -->
+<!-- ============================================ -->
+<!-- 陈默留言 #002：天气不会说谎，但会说谎的人制造了糟糕的天气 -->
+<!-- 坐标：31.2304°N, 121.4737°E → 上海浦东源生大厦 -->
+<!-- 异常数据日期：2024-11-07 → 7 14 21 -->
+<!-- 密码片段②：71421 -->
+<!-- 下一站：旧书回收站 books.html -->
+<!-- ============================================ -->
+
+<div class="morse-light" title="··· --- ···"></div>
+
+<header>
+  <div class="header-left">
+    <div class="logo-icon">📡</div>
+    <div>
+      <div class="site-title">城市气象站</div>
+      <div class="site-subtitle">REAL-TIME WEATHER MONITORING SYSTEM</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <a href="#">历史数据</a>
+    <a href="#">预警中心</a>
+    <a href="#">关于本站</a>
+  </div>
+</header>
+
+<div class="data-bar">
+  <div class="data-item">
+    <div class="data-label">当前温度</div>
+    <div class="data-value">23.7°</div>
+  </div>
+  <div class="data-item">
+    <div class="data-label">湿度</div>
+    <div class="data-value">68%</div>
+  </div>
+  <div class="data-item">
+    <div class="data-label">气压</div>
+    <div class="data-value">1013.2</div>
+  </div>
+  <div class="data-item">
+    <div class="data-label">风速</div>
+    <div class="data-value">3.2m/s</div>
+  </div>
+  <div class="data-item">
+    <div class="data-label">AQI</div>
+    <div class="data-value" style="color: #66bb6a;">42</div>
+  </div>
+</div>
+
+<div class="main-content">
+  <div class="page-title">未来五日预报</div>
+  <div class="page-subtitle">数据更新时间：2024-11-07 14:21 CST</div>
+  
+  <!-- ★★★ ARG线索：更新时间中隐藏了 14:21 即 1421 ★★★ -->
+  
+  <div class="weather-grid">
+    
+    <div class="weather-card">
+      <div class="weather-day">11月07日 周四</div>
+      <div class="weather-icon">☀️</div>
+      <div class="weather-temp">24°</div>
+      <div class="weather-desc">晴朗</div>
+    </div>
+    
+    <!-- ★★★ ARG关键：异常天气卡片 ★★★ -->
+    <div class="weather-card abnormal" id="abnormalCard" onclick="showHiddenPanel()">
+      <div class="weather-day">11月14日 周四</div>
+      <div class="weather-icon">⛈️</div>
+      <div class="weather-temp">--°</div>
+      <div class="weather-desc">数据异常 · 点击查看</div>
+    </div>
+    
+    <div class="weather-card">
+      <div class="weather-day">11月21日 周四</div>
+      <div class="weather-icon">🌧️</div>
+      <div class="weather-temp">16°</div>
+      <div class="weather-desc">中雨</div>
+    </div>
+    
+    <div class="weather-card">
+      <div class="weather-day">11月28日 周四</div>
+      <div class="weather-icon">⛅</div>
+      <div class="weather-temp">20°</div>
+      <div class="weather-desc">多云</div>
+    </div>
+    
+    <div class="weather-card">
+      <div class="weather-day">12月05日 周四</div>
+      <div class="weather-icon">🌫️</div>
+      <div class="weather-temp">18°</div>
+      <div class="weather-desc">雾霾</div>
+    </div>
+    
+  </div>
+  
+  <!-- ★★★ ARG隐藏面板 ★★★ -->
+  <div class="overlay" id="overlay" onclick="hideHiddenPanel()"></div>
+  <div class="hidden-panel" id="hiddenPanel">
+    <h3>⚠ 数据异常报告</h3>
+    <p>2024年11月14日的数据记录存在异常。</p>
+    <p>该日记录到的并非气象数据，而是一组坐标信号：</p>
+    <p style="color: var(--accent-gold); margin: 12px 0; font-family: monospace;">
+      31.2304, 121.4737
+    </p>
+    <p>该坐标指向<span style="color: var(--accent-gold);">上海浦东源生大厦</span>——</p>
+    <p>陈默最后出现的地方。</p>
+    <p style="margin-top: 16px; font-size: 12px; opacity: 0.6;">
+      密码片段②隐藏在日期中：7 · 14 · 21<br>
+      三个数字连起来：<strong>71421</strong>
+    </p>
+    <button class="close-btn" onclick="hideHiddenPanel()">关闭</button>
+  </div>
+  
+  <div class="page-title" style="font-size:24px; margin-top:60px;">历史异常数据</div>
+  
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>日期</th>
+        <th>异常类型</th>
+        <th>数值</th>
+        <th>备注</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>2024-11-07</td>
+        <td>温度读数异常</td>
+        <td>--</td>
+        <td>传感器7号故障</td>
+      </tr>
+      <tr class="suspicious">
+        <td>2024-11-14</td>
+        <td><span style="color:var(--accent-gold);">■</span> 非气象信号</td>
+        <td>坐标数据 (31.2304, 121.4737)</td>
+        <td>
+          数据来源不明 · 
+          <span class="hidden-coordinates">密码②:71421</span>
+        </td>
+      </tr>
+      <tr>
+        <td>2024-11-21</td>
+        <td>气压突变</td>
+        <td>887 hPa</td>
+        <td>疑似校准错误</td>
+      </tr>
+      <tr>
+        <td>2024-11-28</td>
+        <td>湿度超标</td>
+        <td>100%</td>
+        <td>传感器饱和</td>
+      </tr>
+      <!-- ★★★ ARG线索：行尾注释中的隐藏数字 ★★★ -->
+      <!-- HIDDEN: 7,14,21 are the keys. 71421 -->
+    </tbody>
+  </table>
+  
+  <!-- ★★★ ARG隐藏：极淡文字 ★★★ -->
+  <div style="margin-top:60px;text-align:center;color:rgba(79,195,247,0.025);font-size:11px;line-height:2;">
+    密码片段② = 7 14 21 = 71421<br>
+    格式：GENESIS-71421-XXXXXXX<br>
+    第三个片段在书中等待着你<br>
+    → books.html
+  </div>
+  
+</div>
+
+<footer>
+  <p>© 2024 城市气象站 · 数据仅供参考</p>
+  <!-- ★★★ ARG线索：页脚注释 ★★★ -->
+  <!-- C.M. 提醒：7-14-21 是进入的第一步。SILENCE 是最后一步。 -->
+  <p style="margin-top:8px;font-size:10px;opacity:0.12;">当心那些看起来正常的数字</p>
+</footer>
+
+<script>
+// ★★★ ARG线索：控制台输出 ★★★
+console.log('%c 城市气象站 — 陈默的数据碎片(2/3) ', 'background: #0a1628; color: #4fc3f7; font-size: 14px; padding: 6px;');
+console.log('%c 异常数据指向坐标：31.2304, 121.4737（上海源生大厦）', 'color: #4fc3f7;');
+console.log('%c 密码片段②：71421 ', 'background: #f9a825; color: #0a1628; font-size: 14px; padding: 4px;');
+console.log('%c 完整密码格式：GENESIS-71421-SILENCE', 'color: #f9a825; font-size: 13px;');
+console.log('%c 下一站：旧书回收站 → books.html', 'color: #666; font-size: 12px;');
+
+function showHiddenPanel() {
+  document.getElementById('hiddenPanel').classList.add('show');
+  document.getElementById('overlay').classList.add('show');
+}
+
+function hideHiddenPanel() {
+  document.getElementById('hiddenPanel').classList.remove('show');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// ★★★ ARG隐藏：输入密码片段直接跳转 ★★★
+let inputBuffer = '';
+document.addEventListener('keydown', (e) => {
+  if (e.key.length === 1) {
+    inputBuffer += e.key.toUpperCase();
+    if (inputBuffer.length > 20) inputBuffer = inputBuffer.slice(-20);
+    if (inputBuffer.includes('SILENCE')) {
+      alert('🔑 你提前知道了第三个密码片段……\n\n前往验证页面：yuansheng.html');
+      inputBuffer = '';
+    }
+  }
+});
+
+// ★★★ ARG隐藏：页面停留超过1分钟显示额外提示 ★★★
+setTimeout(() => {
+  console.log('%c 你在这里停留了很久。看看表格里的异常数据行？', 'color: #f9a825;');
+}, 60000);
+</script>
+
+</body>
+</html>

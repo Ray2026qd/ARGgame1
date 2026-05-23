@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>旧书回收站 | 让书找到新主人</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap');
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  :root {
+    --bg-warm: #faf6f1;
+    --bg-paper: #f5f0e8;
+    --brown-dark: #3e2c23;
+    --brown-mid: #5d4635;
+    --brown-light: #8b7355;
+    --gold: #d4a34c;
+    --red-accent: #b54a32;
+  }
+  
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--bg-warm);
+    color: var(--brown-dark);
+    overflow-x: hidden;
+  }
+  
+  header {
+    background: var(--brown-dark);
+    padding: 20px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid var(--gold);
+  }
+  
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-icon { font-size: 28px; }
+  .brand-name { font-family: 'Noto Serif SC', serif; color: #f5f0e8; font-size: 20px; letter-spacing: 2px; }
+  .brand-slogan { font-size: 11px; color: var(--brown-light); margin-top: 2px; letter-spacing: 1px; }
+  
+  .nav { display: flex; gap: 32px; }
+  .nav a {
+    color: #f5f0e8;
+    text-decoration: none;
+    font-size: 13px;
+    opacity: 0.7;
+    transition: opacity 0.3s;
+    position: relative;
+  }
+  .nav a:hover { opacity: 1; }
+  
+  /* 搜索栏 */
+  .search-section {
+    background: var(--bg-paper);
+    padding: 40px;
+    text-align: center;
+    border-bottom: 1px solid rgba(62,44,35,0.08);
+  }
+  
+  .search-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 28px;
+    color: var(--brown-dark);
+    margin-bottom: 20px;
+  }
+  
+  .search-box {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+  }
+  
+  .search-input {
+    width: 400px;
+    padding: 14px 20px;
+    border: 2px solid rgba(62,44,35,0.15);
+    border-radius: 8px;
+    font-size: 15px;
+    background: white;
+    color: var(--brown-dark);
+    font-family: inherit;
+  }
+  
+  .search-input:focus {
+    outline: none;
+    border-color: var(--gold);
+  }
+  
+  .search-btn {
+    padding: 14px 28px;
+    background: var(--gold);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.3s;
+  }
+  
+  .search-btn:hover { background: #c49635; }
+  
+  /* 书籍网格 */
+  .books-section {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 60px 40px;
+  }
+  
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+  }
+  
+  .section-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 24px;
+    position: relative;
+  }
+  
+  .section-title::after {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 2px;
+    background: var(--gold);
+    margin-top: 8px;
+  }
+  
+  .filter-links { display: flex; gap: 16px; }
+  .filter-links a {
+    font-size: 12px;
+    color: var(--brown-light);
+    text-decoration: none;
+    padding: 6px 12px;
+    border: 1px solid rgba(62,44,35,0.1);
+    border-radius: 4px;
+    transition: all 0.3s;
+  }
+  .filter-links a:hover {
+    background: var(--brown-dark);
+    color: white;
+    border-color: var(--brown-dark);
+  }
+  
+  .books-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 28px;
+  }
+  
+  .book-card {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(62,44,35,0.06);
+    transition: transform 0.3s, box-shadow 0.3s;
+    cursor: pointer;
+  }
+  
+  .book-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(62,44,35,0.12);
+  }
+  
+  .book-cover {
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 60px;
+    position: relative;
+  }
+  
+  /* 不同书籍的封面颜色 */
+  .book-card:nth-child(1) .book-cover { background: linear-gradient(135deg, #e8d4b8, #d4c4a8); }
+  .book-card:nth-child(2) .book-cover { background: linear-gradient(135deg, #c9d6c3, #b5c4ae); }
+  .book-card:nth-child(3) .book-cover { background: linear-gradient(135deg, #d4c4d4, #c4b4c4); }
+  
+  /* ★★★ ARG隐藏：特殊书籍封面 ★★★ */
+  .book-card.secret .book-cover {
+    background: linear-gradient(135deg, #2c1810, #1a0f0a);
+    border: 1px solid var(--gold);
+  }
+  
+  .book-info { padding: 20px; }
+  
+  .book-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 16px;
+    color: var(--brown-dark);
+    margin-bottom: 6px;
+  }
+  
+  .book-author {
+    font-size: 12px;
+    color: var(--brown-light);
+    margin-bottom: 10px;
+  }
+  
+  .book-price {
+    font-size: 18px;
+    color: var(--gold);
+    font-weight: 700;
+    display: inline-block;
+  }
+  
+  .book-isbn {
+    font-size: 10px;
+    color: #aaa;
+    font-family: monospace;
+    margin-top: 6px;
+  }
+  
+  /* ★★★ ARG隐藏：书籍评价中的暗语 ★★★ */
+  .book-review {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(62,44,35,0.06);
+    font-size: 12px;
+    color: #666;
+    font-style: italic;
+    line-height: 1.6;
+  }
+  
+  /* 推荐书籍区 */
+  .featured-section {
+    background: var(--brown-dark);
+    padding: 60px 40px;
+  }
+  
+  .featured-title {
+    font-family: 'Noto Serif SC', serif;
+    color: #f5f0e8;
+    font-size: 28px;
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  
+  .featured-book {
+    max-width: 800px;
+    margin: 0 auto;
+    background: rgba(255,255,255,0.04);
+    border-radius: 12px;
+    padding: 40px;
+    display: flex;
+    gap: 32px;
+    border: 1px solid rgba(212,163,76,0.2);
+    position: relative;
+  }
+  
+  .featured-cover {
+    width: 160px;
+    height: 220px;
+    background: linear-gradient(135deg, #1a0f0a, #0a0505);
+    border: 2px solid var(--gold);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 50px;
+    flex-shrink: 0;
+  }
+  
+  .featured-content { flex: 1; }
+  
+  .featured-name {
+    font-family: 'Noto Serif SC', serif;
+    color: #f5f0e8;
+    font-size: 26px;
+    margin-bottom: 8px;
+  }
+  
+  .featured-meta {
+    font-size: 12px;
+    color: var(--brown-light);
+    margin-bottom: 16px;
+  }
+  
+  .featured-desc {
+    color: rgba(255,255,255,0.7);
+    font-size: 14px;
+    line-height: 1.9;
+    margin-bottom: 16px;
+  }
+  
+  .featured-note {
+    font-size: 12px;
+    color: var(--gold);
+    padding: 12px 16px;
+    background: rgba(212,163,76,0.1);
+    border-radius: 6px;
+    border-left: 3px solid var(--gold);
+  }
+  
+  /* 页脚 */
+  footer {
+    background: var(--bg-paper);
+    padding: 40px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--brown-light);
+    border-top: 1px solid rgba(62,44,35,0.08);
+  }
+  
+  /* ★★★ ARG隐藏：可选中查看的文字 ★★★ */
+  .invisible-text {
+    color: rgba(62,44,35,0.01);
+    user-select: all;
+    cursor: default;
+    font-size: 12px;
+  }
+  .invisible-text::selection {
+    background: var(--gold);
+    color: white;
+  }
+  
+  /* ★★★ ARG隐藏：悬停显示提示 ★★★ */
+  .book-card.secret .book-cover::after {
+    content: '陈默曾读过这本书...';
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    color: var(--gold);
+    background: rgba(0,0,0,0.8);
+    padding: 4px 10px;
+    border-radius: 4px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    font-style: normal;
+  }
+  
+  .book-card.secret:hover .book-cover::after {
+    opacity: 1;
+  }
+  
+  /* 神秘代码浮窗 */
+  .secret-reveal {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    background: var(--brown-dark);
+    color: var(--gold);
+    padding: 16px 24px;
+    border-radius: 8px;
+    font-size: 13px;
+    opacity: 0;
+    transition: opacity 0.5s;
+    z-index: 1000;
+    border: 1px solid var(--gold);
+  }
+  .secret-reveal.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- ★★★ ARG线索：源代码注释 ★★★ -->
+<!-- ============================================ -->
+<!-- 陈默留言 #003：真相永远藏在被遗忘的角落 -->
+<!-- 书名首字母：S(Silence) I(In) L(Lies) E(Every) N(Noise) C(Created) E(Echoes) -->
+<!-- 关键词：SILENCE -->
+<!-- 密码片段③：SILENCE -->
+<!-- 完整密码：GENESIS-71421-SILENCE -->
+<!-- 验证入口：yuansheng.html -->
+<!-- ============================================ -->
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">📚</div>
+    <div>
+      <div class="brand-name">旧书回收站</div>
+      <div class="brand-slogan">让每一本书找到新的故事</div>
+    </div>
+  </div>
+  <div class="nav">
+    <a href="#">分类浏览</a>
+    <a href="#">我要捐书</a>
+    <a href="#">联系我们</a>
+  </div>
+</header>
+
+<div class="search-section">
+  <div class="search-title">在旧书中寻找你需要的</div>
+  <div class="search-box">
+    <input type="text" class="search-input" placeholder="书名、作者、ISBN..." id="searchInput">
+    <button class="search-btn" onclick="handleSearch()">搜索</button>
+  </div>
+</div>
+
+<div class="books-section">
+  <div class="section-header">
+    <div class="section-title">本周新到</div>
+    <div class="filter-links">
+      <a href="#">文学</a>
+      <a href="#">科学</a>
+      <a href="#">历史</a>
+      <a href="#">稀有</a>
+    </div>
+  </div>
+  
+  <div class="books-grid">
+    
+    <div class="book-card">
+      <div class="book-cover">📖</div>
+      <div class="book-info">
+        <div class="book-title">百年孤独</div>
+        <div class="book-author">加西亚·马尔克斯</div>
+        <div class="book-price">¥32</div>
+        <div class="book-isbn">ISBN: 978-7-5442-3123-4</div>
+        <div class="book-review">"这是我读过的最震撼的书，像一个人在讲述一个家族的命运。"——匿名读者</div>
+      </div>
+    </div>
+    
+    <div class="book-card">
+      <div class="book-cover">📕</div>
+      <div class="book-info">
+        <div class="book-title">三体</div>
+        <div class="book-author">刘慈欣</div>
+        <div class="book-price">¥45</div>
+        <div class="book-isbn">ISBN: 978-7-5366-9293-0</div>
+        <div class="book-review">"宇宙很大，大到让一切变得渺小。真相有时候藏在最简单的沉默中。"</div>
+      </div>
+    </div>
+    
+    <!-- ★★★ ARG关键：特殊书籍卡片 ★★★ -->
+    <div class="book-card secret" onclick="revealSecret()">
+      <div class="book-cover">📕</div>
+      <div class="book-info">
+        <div class="book-title" style="color:var(--gold);">沉默的真相</div>
+        <div class="book-author">佚名 编</div>
+        <div class="book-price">¥714</div>
+        <!-- ★★★ ARG线索：ISBN中隐藏 SILENCE ★★★ -->
+        <div class="book-isbn" title="S-I-L-E-N-C-E">ISBN: 978-SILENCE-714</div>
+        <div class="book-review">"有些话只有在沉默中才能被听见。<span class='invisible-text'> 密码③:SILENCE </span>"——C.M.</div>
+      </div>
+    </div>
+    
+    <div class="book-card">
+      <div class="book-cover">📗</div>
+      <div class="book-info">
+        <div class="book-title">时间简史</div>
+        <div class="book-author">史蒂芬·霍金</div>
+        <div class="book-price">¥38</div>
+        <div class="book-isbn">ISBN: 978-7-5357-1075-1</div>
+      </div>
+    </div>
+    
+    <div class="book-card">
+      <div class="book-cover">📘</div>
+      <div class="book-info">
+        <div class="book-title">人类简史</div>
+        <div class="book-author">尤瓦尔·赫拉利</div>
+        <div class="book-price">¥42</div>
+        <div class="book-isbn">ISBN: 978-7-5086-4633-8</div>
+      </div>
+    </div>
+    
+    <div class="book-card">
+      <div class="book-cover">📙</div>
+      <div class="book-info">
+        <div class="book-title">基因传</div>
+        <div class="book-author">悉达多·穆克吉</div>
+        <div class="book-price">¥68</div>
+        <!-- ★★★ ARG线索：ISBN中隐藏 GENESIS ★★★ -->
+        <div class="book-isbn">ISBN: 978-GENESIS-2024</div>
+        <div class="book-review">"基因是生命的密码，也是创世的钥匙。有些人选择打破沉默来保护它们。"</div>
+      </div>
+    </div>
+    
+    <div class="book-card">
+      <div class="book-cover">📓</div>
+      <div class="book-info">
+        <div class="book-title">局外人</div>
+        <div class="book-author">阿尔贝·加缪</div>
+        <div class="book-price">¥28</div>
+        <div class="book-isbn">ISBN: 978-7-5327-5128-5</div>
+      </div>
+    </div>
+    
+    <div class="book-card">
+      <div class="book-cover">📔</div>
+      <div class="book-info">
+        <div class="book-title">风与雨</div>
+        <div class="book-author">某位气象员</div>
+        <div class="book-price">¥714</div>
+        <!-- ★★★ ARG线索：ISBN中隐藏 71421 ★★★ -->
+        <div class="book-isbn">ISBN: 978-7-1421-0000-1</div>
+        <div class="book-review">"在风与雨之间，藏着7-14-21的秘密。"</div>
+      </div>
+    </div>
+    
+  </div>
+</div>
+
+<!-- ★★★ ARG关键：推荐书籍区，隐藏最终线索 ★★★ -->
+<div class="featured-section">
+  <div class="featured-title">编辑推荐</div>
+  
+  <div class="featured-book">
+    <div class="featured-cover">📕</div>
+    <div class="featured-content">
+      <div class="featured-name">创世纪档案</div>
+      <div class="featured-meta">作者：陈默 | 出版日期：2024-11（自印） | 状态：已下架</div>
+      <div class="featured-desc">
+        这是一本不存在于任何官方记录的书。作者在2024年11月自费印刷后自行下架，只有少数人知道它的内容。据传，书中记载了某个生物科技公司的秘密实验记录。
+        <br><br>
+        书名首字母：<strong>G</strong>enesis <strong>E</strong>xperiment <strong>N</strong>otes <strong>E</strong>vidence <strong>S</strong>ilence <strong>I</strong>n <strong>S</strong>hadow
+      </div>
+      <div class="featured-note">
+        📝 编辑手记：这本书的作者曾留下一段话——"如果你找到了这本书，记住：<strong>GENESIS-71421-SILENCE</strong>。然后去验证一切。"
+      </div>
+    </div>
+  </div>
+  
+  <!-- ★★★ ARG隐藏：极淡的验证入口提示 ★★★ -->
+  <div style="text-align:center;margin-top:32px;font-size:11px;color:rgba(212,163,76,0.25);letter-spacing:1px;">
+    密码验证入口 → yuansheng.html
+  </div>
+  
+</div>
+
+<footer>
+  <p>© 2024 旧书回收站 · 每本书都有它的故事</p>
+  <!-- ★★★ ARG线索：页脚注释 ★★★ -->
+  <!-- C.M. 最后的留言： -->
+  <!-- GENESIS 是开始 -->
+  <!-- 71421 是路径 -->
+  <!-- SILENCE 是结束 -->
+  <!-- 组合它们：GENESIS-71421-SILENCE -->
+  <!-- 前往 yuansheng.html 验证 -->
+  <p style="margin-top:8px;font-size:10px;opacity:0.2;">有些书从未被公开，有些真相从未被记录</p>
+</footer>
+
+<!-- ARG隐藏浮窗 -->
+<div class="secret-reveal" id="secretReveal">
+  🔑 你找到了第三条线索：<br>
+  密码片段③：<strong style="font-size:18px;">SILENCE</strong>
+</div>
+
+<script>
+// ★★★ ARG线索：控制台输出 ★★★
+console.log('%c 旧书回收站 — 陈默的数据碎片(3/3) ', 'background: #3e2c23; color: #d4a34c; font-size: 14px; padding: 6px;');
+console.log('%c 你已经收集了所有三个密码片段：', 'color: #d4a34c;');
+console.log('%c   ① GENESIS (来自植物店)', 'color: #888;');
+console.log('%c   ② 71421 (来自气象站)', 'color: #888;');
+console.log('%c   ③ SILENCE (来自书店)', 'color: #888;');
+console.log('%c 组合密码：GENESIS-71421-SILENCE ', 'background: #d4a34c; color: #3e2c23; font-size: 16px; padding: 6px;');
+console.log('%c 前往验证页面：yuansheng.html', 'color: #d4a34c; font-size: 14px;');
+
+// 点击特殊书籍卡片
+function revealSecret() {
+  document.getElementById('secretReveal').classList.add('show');
+  setTimeout(() => {
+    document.getElementById('secretReveal').classList.remove('show');
+  }, 5000);
+}
+
+// 搜索框彩蛋
+function handleSearch() {
+  const query = document.getElementById('searchInput').value.toUpperCase();
+  if (query === 'SILENCE' || query === '陈默') {
+    alert('🔍 找到 1 条结果：\n\n《沉默的真相》\n作者：佚名\nISBN: 978-SILENCE-714\n\n备注：C.M. 曾阅读此书，并留下了密码片段③。');
+  } else if (query === 'GENESIS') {
+    alert('🔍 找到 1 条结果：\n\n《创世纪档案》\n作者：陈默\n状态：已下架\n\n备注：密码片段①隐藏在此书相关的线索中。');
+  } else if (query === '71421' || query === '7-14-21') {
+    alert('🔍 找到 2 条结果：\n\n《风与雨》- ISBN: 978-7-1421-0000-1\n城市气象站 - 异常日期：7月14日21时\n\n备注：密码片段②来源于此。');
+  }
+}
+
+// ★★★ ARG隐藏：输入完整密码跳转 ★★★
+let buffer = '';
+document.addEventListener('keydown', (e) => {
+  if (e.key.length === 1) {
+    buffer += e.key.toUpperCase();
+    if (buffer.length > 30) buffer = buffer.slice(-30);
+    if (buffer.includes('GENESIS-71421-SILENCE')) {
+      console.log('%c 🎉 密码正确！正在跳转到验证页面...', 'color: #d4a34c; font-size: 16px;');
+      setTimeout(() => {
+        window.location.href = 'yuansheng.html';
+      }, 1500);
+    }
+  }
+});
+
+// ★★★ ARG隐藏：Konami Code 彩蛋 ★★★
+let konami = [];
+const konamiCode = [38,38,40,40,37,39,37,39,66,65];
+document.addEventListener('keydown', (e) => {
+  konami.push(e.keyCode);
+  if (konami.length > 10) konami.shift();
+  if (JSON.stringify(konami) === JSON.stringify(konamiCode)) {
+    alert('🎮 彩蛋解锁！\n\n完整密码：GENESIS-71421-SILENCE\n\n前往验证页面：yuansheng.html');
+  }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>绿叶 · 室内植物养护商店</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  :root {
+    --green-dark: #1a3a2a;
+    --green-mid: #2d5a3d;
+    --green-light: #4a8c6a;
+    --green-pale: #e8f5e9;
+    --cream: #faf9f6;
+    --gold: #c9a84c;
+  }
+  
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--cream);
+    color: #2c2c2c;
+    overflow-x: hidden;
+  }
+  
+  /* 顶部导航 */
+  nav {
+    background: var(--green-dark);
+    padding: 16px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  
+  .logo {
+    font-family: 'Noto Serif SC', serif;
+    color: var(--green-pale);
+    font-size: 24px;
+    letter-spacing: 4px;
+  }
+  
+  .logo span { color: var(--gold); }
+  
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a {
+    color: var(--green-pale);
+    text-decoration: none;
+    font-size: 14px;
+    opacity: 0.8;
+    transition: opacity 0.3s;
+  }
+  .nav-links a:hover { opacity: 1; }
+  
+  /* 英雄区 */
+  .hero {
+    height: 70vh;
+    background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 50%, var(--green-light) 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: var(--green-pale);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .hero::before {
+    content: '🌿';
+    font-size: 200px;
+    position: absolute;
+    opacity: 0.05;
+    top: -20px;
+    right: -20px;
+  }
+  
+  /* ★★★ ARG隐藏：闪烁微光 ★★★ */
+  .hero::after {
+    content: '';
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: var(--gold);
+    border-radius: 50%;
+    top: 45%;
+    left: 62%;
+    animation: blink 4s ease-in-out infinite;
+  }
+  
+  @keyframes blink {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 1; box-shadow: 0 0 8px var(--gold), 0 0 16px var(--gold); }
+  }
+  
+  .hero h1 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 52px;
+    margin-bottom: 16px;
+    letter-spacing: 8px;
+  }
+  
+  .hero p {
+    font-size: 18px;
+    opacity: 0.7;
+    font-weight: 300;
+    letter-spacing: 2px;
+  }
+  
+  /* 产品区 */
+  .products {
+    max-width: 1200px;
+    margin: 80px auto;
+    padding: 0 40px;
+  }
+  
+  .section-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 32px;
+    color: var(--green-dark);
+    text-align: center;
+    margin-bottom: 48px;
+    position: relative;
+  }
+  
+  .section-title::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 3px;
+    background: var(--gold);
+    margin: 16px auto 0;
+  }
+  
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+  
+  .product-card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    transition: transform 0.3s, box-shadow 0.3s;
+    position: relative;
+  }
+  
+  .product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  }
+  
+  .product-img {
+    height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 80px;
+    background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+  }
+  
+  .product-info {
+    padding: 24px;
+  }
+  
+  .product-name {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 20px;
+    color: var(--green-dark);
+    margin-bottom: 8px;
+  }
+  
+  .product-desc {
+    font-size: 14px;
+    color: #666;
+    line-height: 1.7;
+    margin-bottom: 12px;
+  }
+  
+  .product-price {
+    font-size: 20px;
+    color: var(--gold);
+    font-weight: 700;
+  }
+  
+  .product-code {
+    font-size: 11px;
+    color: #bbb;
+    font-family: monospace;
+    margin-top: 4px;
+  }
+  
+  /* ★★★ ARG隐藏：特殊产品卡悬停显示隐藏文字 ★★★ */
+  .product-card.secret .product-desc::after {
+    content: '如果你看到这条消息，说明你找对了方向。——C.M.';
+    display: none;
+    color: var(--gold);
+    font-weight: 700;
+    margin-top: 8px;
+  }
+  .product-card.secret:hover .product-desc::after {
+    display: block;
+  }
+  
+  /* ★★★ ARG隐藏：极淡的隐藏文字 ★★★ */
+  .hidden-text {
+    color: rgba(255,255,255,0.02);
+    font-size: 1px;
+    position: absolute;
+    pointer-events: none;
+  }
+  
+  /* 关于区域 */
+  .about {
+    background: var(--green-dark);
+    color: var(--green-pale);
+    padding: 80px 40px;
+    text-align: center;
+  }
+  
+  .about h2 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 28px;
+    margin-bottom: 24px;
+    letter-spacing: 4px;
+  }
+  
+  .about p {
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 2;
+    opacity: 0.8;
+    font-weight: 300;
+  }
+  
+  /* 页脚 */
+  footer {
+    background: #0d1f16;
+    color: rgba(255,255,255,0.3);
+    padding: 40px;
+    text-align: center;
+    font-size: 12px;
+  }
+  
+  /* ★★★ ARG隐藏：选中高亮才可见的文字 ★★★ */
+  .select-reveal {
+    color: rgba(200,168,76,0.01);
+    user-select: all;
+    cursor: default;
+    font-size: 13px;
+  }
+  .select-reveal::selection {
+    background: var(--gold);
+    color: var(--green-dark);
+  }
+  
+  /* 提示浮窗 */
+  .hint-float {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--green-dark);
+    color: var(--green-pale);
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    opacity: 0;
+    transition: opacity 1s;
+    pointer-events: none;
+  }
+  .hint-float.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- ★★★ ARG线索：查看页面源代码你会发现这些注释 ★★★ -->
+<!-- ============================================ -->
+<!-- 陈默留言 #001：如果你在寻找答案，请记住—— -->
+<!-- 创世纪是一切的开始。 -->
+<!-- GENESIS -->
+<!-- 密码片段①：GENESIS -->
+<!-- ============================================ -->
+
+<nav>
+  <div class="logo">绿<span>叶</span></div>
+  <div class="nav-links">
+    <a href="#products">精选植物</a>
+    <a href="#care">养护指南</a>
+    <a href="#about">关于我们</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <!-- ★★★ ARG隐藏：极淡文字，需要极仔细查看 ★★★ -->
+  <div class="hidden-text">PROJECT C.M. - GENESIS - 第一段密码</div>
+  <h1>让绿色住进生活</h1>
+  <p>每一株植物，都值得被温柔以待</p>
+</div>
+
+<div class="products" id="products">
+  <h2 class="section-title">精选植物</h2>
+  <div class="product-grid">
+    
+    <div class="product-card">
+      <div class="product-img">🌿</div>
+      <div class="product-info">
+        <div class="product-name">琴叶榕</div>
+        <div class="product-desc">北欧风室内大型绿植，叶片如小提琴般优雅。喜散射光，忌暴晒。2024年11月新到批次，长势极佳。</div>
+        <div class="product-price">¥298</div>
+        <div class="product-code">SKU: GL-2024-11-07-A</div>
+      </div>
+    </div>
+    
+    <div class="product-card">
+      <div class="product-img">🪴</div>
+      <div class="product-info">
+        <div class="product-name">龟背竹</div>
+        <div class="product-desc">热带雨林风格代表，天然裂叶极具装饰性。耐阴性强，适合新手养护。注意：此品种曾用于源生实验室7号培养舱的光合实验。</div>
+        <div class="product-price">¥168</div>
+        <div class="product-code">SKU: GL-7-14-21-B</div>
+      </div>
+    </div>
+    
+    <!-- ★★★ ARG关键卡片：悬停可看到隐藏留言 ★★★ -->
+    <div class="product-card secret">
+      <div class="product-img">🌸</div>
+      <div class="product-info">
+        <div class="product-name">沉默之花</div>
+        <div class="product-desc">罕见品种，花期极短。传说中只在特定条件下绽放——当所有沉默被打破时。编号中的密码是创世之意。</div>
+        <div class="product-price">¥714</div>
+        <!-- ★★★ ARG线索：产品编号中隐藏密码 ★★★ -->
+        <div class="product-code">SKU: G-E-N-E-S-I-S-001</div>
+      </div>
+    </div>
+    
+    <div class="product-card">
+      <div class="product-img">🌵</div>
+      <div class="product-info">
+        <div class="product-name">仙人掌组合</div>
+        <div class="product-desc">沙漠精灵组合套装，极低维护成本。适合经常出差的植物爱好者。每一次沉默，都是一次积蓄。</div>
+        <div class="product-price">¥88</div>
+        <div class="product-code">SKU: GL-REGULAR-004</div>
+      </div>
+    </div>
+    
+    <div class="product-card">
+      <div class="product-img">🍀</div>
+      <div class="product-info">
+        <div class="product-name">四叶草盆栽</div>
+        <div class="product-desc">传说中的幸运之草。十万分之一的出现概率，如同在浩瀚数据中找到真相。选中它，你会看到更多。</div>
+        <div class="product-price">¥56</div>
+        <!-- ★★★ ARG线索：选中高亮可见 ★★★ -->
+        <span class="select-reveal"> 密码在创世纪中 GENESIS </span>
+        <div class="product-code">SKU: GL-LUCK-2024</div>
+      </div>
+    </div>
+    
+    <div class="product-card">
+      <div class="product-img">🌻</div>
+      <div class="product-info">
+        <div class="product-name">向日葵</div>
+        <div class="product-desc">永远追寻光明的方向。无论多深的黑暗，总有一束光在等待。陈默曾在此留下种子。</div>
+        <div class="product-price">¥45</div>
+        <div class="product-code">SKU: GL-SUN-2024-11</div>
+      </div>
+    </div>
+    
+  </div>
+</div>
+
+<div class="about" id="about">
+  <h2>关于绿叶</h2>
+  <p>绿叶成立于2018年，我们相信每一株植物都有自己的故事。我们不只是卖植物——我们是守护者，是见证者，是那些在沉默中等待被倾听的声音的同行者。</p>
+  <!-- ★★★ ARG线索：极淡隐藏链接，需要极仔细看 ★★★ -->
+  <p style="margin-top:32px;font-size:11px;opacity:0.08;cursor:pointer;" title="下一步：城市气象站">
+    下一个线索：天空中藏着密码 → weather.html
+  </p>
+</div>
+
+<footer>
+  <p>© 2024 绿叶植物店 · 让绿色住进生活</p>
+  <!-- ★★★ ARG线索：页脚源代码注释 ★★★ -->
+  <!-- C.M. was here. GENESIS is the first word. Find the weather station next. -->
+  <!-- 密码格式提示：XXX-XXXXX-XXXXXXX -->
+  <p style="margin-top:8px;font-size:10px;opacity:0.15;">曾经有人在这里种下真相的种子</p>
+</footer>
+
+<!-- ARG隐藏浮窗 -->
+<div class="hint-float" id="hintFloat">
+  💡 你似乎注意到了什么……试着查看更多吧。
+</div>
+
+<script>
+// ★★★ ARG线索：控制台输出 ★★★
+console.log('%c 你找到了第一条线索 ', 'background: #1a3a2a; color: #c9a84c; font-size: 16px; padding: 8px;');
+console.log('%c 陈默曾在此停留。记住这个词：GENESIS ', 'color: #c9a84c; font-size: 13px;');
+console.log('%c 密码片段①：GENESIS ', 'background: #c9a84c; color: #1a3a2a; font-size: 14px; padding: 4px;');
+console.log('%c 下一步：寻找气象站 → weather.html', 'color: #666; font-size: 12px;');
+
+// 延迟显示提示浮窗
+setTimeout(() => {
+  document.getElementById('hintFloat').classList.add('show');
+  setTimeout(() => {
+    document.getElementById('hintFloat').classList.remove('show');
+  }, 4000);
+}, 8000);
+
+// ★★★ ARG隐藏：鼠标长时间停留触发提示 ★★★
+let stillTimer;
+document.addEventListener('mousemove', () => {
+  clearTimeout(stillTimer);
+  stillTimer = setTimeout(() => {
+    console.log('%c 你停留了很久。也许该试试选中一些文字？', 'color: #c9a84c;');
+  }, 15000);
+});
+
+// ★★★ ARG隐藏：输入Konami Code显示彩蛋 ★★★
+let konamiInput = [];
+const konamiCode = [38,38,40,40,37,39,37,39,66,65];
+document.addEventListener('keydown', (e) => {
+  konamiInput.push(e.keyCode);
+  if (konamiInput.length > 10) konamiInput.shift();
+  if (JSON.stringify(konamiInput) === JSON.stringify(konamiCode)) {
+    alert('🎮 彩蛋解锁！\n\n陈默的笔记片段：\n"第一把钥匙是创世——GENESIS\n第二把在风与雨之间\n第三把在沉默的书中\n将它们以-相连"\n\n密码格式：XXX-XXXXX-XXXXXXX');
+  }
+});
+</script>
+
+</body>
+</html>
