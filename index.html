@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROJECT SILENCE</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;700&family=Source+Code+Pro:wght@400;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0a0f;
+    --green: #00ff41;
+    --green-dim: #00aa2a;
+    --green-faint: rgba(0, 255, 65, 0.08);
+    --red: #ff3333;
+    --amber: #ffbf00;
+    --white: #e0e0e0;
+    --gray: #555;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--green);
+    font-family: 'Source Code Pro', 'Noto Sans SC', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* 扫描线效果 */
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 255, 65, 0.015) 2px,
+      rgba(0, 255, 65, 0.015) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* 顶部闪烁警告条 */
+  .warning-bar {
+    background: rgba(255, 51, 51, 0.1);
+    border-bottom: 1px solid rgba(255, 51, 51, 0.3);
+    padding: 8px 20px;
+    font-size: 12px;
+    color: var(--red);
+    text-align: center;
+    animation: flicker 4s infinite;
+    letter-spacing: 2px;
+  }
+
+  @keyframes flicker {
+    0%, 100% { opacity: 1; }
+    92% { opacity: 1; }
+    93% { opacity: 0.2; }
+    94% { opacity: 1; }
+    96% { opacity: 0.4; }
+    97% { opacity: 1; }
+  }
+
+  /* 主容器 */
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 40px 24px 60px;
+  }
+
+  /* 邮件头部 */
+  .email-header {
+    border: 1px solid var(--gray);
+    border-radius: 2px;
+    margin-bottom: 30px;
+    overflow: hidden;
+  }
+
+  .email-header-row {
+    display: flex;
+    border-bottom: 1px solid rgba(85,85,85,0.3);
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+
+  .email-header-row:last-child {
+    border-bottom: none;
+  }
+
+  .email-label {
+    color: var(--gray);
+    width: 80px;
+    flex-shrink: 0;
+  }
+
+  .email-value {
+    color: var(--white);
+  }
+
+  .email-value.red {
+    color: var(--red);
+  }
+
+  .email-value.amber {
+    color: var(--amber);
+  }
+
+  /* 分隔线 */
+  .divider {
+    border: none;
+    border-top: 1px dashed var(--gray);
+    margin: 24px 0;
+  }
+
+  /* 邮件正文 */
+  .email-body {
+    line-height: 2;
+    font-size: 15px;
+    color: var(--white);
+    min-height: 200px;
+  }
+
+  .email-body .cursor {
+    display: inline-block;
+    width: 10px;
+    height: 18px;
+    background: var(--green);
+    animation: blink 1s step-end infinite;
+    vertical-align: text-bottom;
+    margin-left: 2px;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .email-body .highlight {
+    color: var(--amber);
+  }
+
+  .email-body .redacted {
+    background: var(--white);
+    color: var(--white);
+    padding: 0 4px;
+    cursor: default;
+    user-select: none;
+    transition: all 0.5s;
+  }
+
+  .email-body .redacted:hover {
+    background: transparent;
+    color: var(--red);
+  }
+
+  .email-body .hidden-msg {
+    opacity: 0;
+    transition: opacity 2s;
+    color: var(--red);
+    font-size: 12px;
+  }
+
+  .email-body .hidden-msg.visible {
+    opacity: 1;
+  }
+
+  /* 签名 */
+  .signature {
+    margin-top: 32px;
+    color: var(--green-dim);
+    font-size: 14px;
+  }
+
+  .signature .name {
+    color: var(--green);
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  /* 时间戳 */
+  .timestamp {
+    margin-top: 8px;
+    color: var(--gray);
+    font-size: 11px;
+  }
+
+  /* 底部操作区 */
+  .action-area {
+    margin-top: 50px;
+    text-align: center;
+  }
+
+  .enter-btn {
+    display: inline-block;
+    border: 1px solid var(--green);
+    color: var(--green);
+    padding: 14px 48px;
+    font-family: 'Source Code Pro', monospace;
+    font-size: 16px;
+    letter-spacing: 3px;
+    background: transparent;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .enter-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0,255,65,0.1), transparent);
+    transition: left 0.5s;
+  }
+
+  .enter-btn:hover {
+    background: rgba(0, 255, 65, 0.1);
+    box-shadow: 0 0 30px rgba(0, 255, 65, 0.2), inset 0 0 30px rgba(0, 255, 65, 0.05);
+    text-shadow: 0 0 10px var(--green);
+  }
+
+  .enter-btn:hover::before {
+    left: 100%;
+  }
+
+  /* 底部提示 */
+  .hint-text {
+    margin-top: 24px;
+    font-size: 11px;
+    color: var(--gray);
+    letter-spacing: 1px;
+  }
+
+  .hint-text .blink-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: dot-blink 2s ease-in-out infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+
+  @keyframes dot-blink {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+
+  /* 隐藏的ARG线索 */
+  .arg-hidden {
+    opacity: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
+  /* 系统日志区 */
+  .sys-log {
+    margin-top: 40px;
+    border-top: 1px solid rgba(85,85,85,0.2);
+    padding-top: 20px;
+    font-size: 11px;
+    color: var(--gray);
+    line-height: 1.8;
+  }
+
+  .sys-log .log-line {
+    opacity: 0;
+    animation: fadeIn 0.5s forwards;
+  }
+
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+
+  .sys-log .warning-text {
+    color: var(--amber);
+  }
+
+  .sys-log .error-text {
+    color: var(--red);
+  }
+
+  /* 移动端适配 */
+  @media (max-width: 600px) {
+    .container { padding: 20px 16px 40px; }
+    .email-body { font-size: 14px; line-height: 1.9; }
+    .enter-btn { padding: 12px 32px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 顶部警告 -->
+<div class="warning-bar">
+  ⚠ 此邮件已被标记为 [机密] — 发件人身份无法验证 ⚠
+</div>
+
+<div class="container">
+
+  <!-- 邮件头 -->
+  <div class="email-header">
+    <div class="email-header-row">
+      <span class="email-label">发件人</span>
+      <span class="email-value red">未知发件人 &lt;cm_silence@protonmail.com&gt;</span>
+    </div>
+    <div class="email-header-row">
+      <span class="email-label">收件人</span>
+      <span class="email-value amber">你</span>
+    </div>
+    <div class="email-header-row">
+      <span class="email-label">主题</span>
+      <span class="email-value red">如果你看到这封邮件，请不要关闭</span>
+    </div>
+    <div class="email-header-row">
+      <span class="email-label">时间</span>
+      <span class="email-value">2024-11-07 03:14:27 CST</span>
+    </div>
+    <div class="email-header-row">
+      <span class="email-label">状态</span>
+      <span class="email-value red">⚠ 服务器无法追溯来源</span>
+    </div>
+  </div>
+
+  <!-- 邮件正文 -->
+  <div class="email-body" id="emailBody">
+    <!-- 内容由JS打字效果渲染 -->
+  </div>
+
+  <!-- 操作区（初始隐藏） -->
+  <div class="action-area" id="actionArea" style="display:none;">
+    <a href="greenleaf.html" class="enter-btn">开 始 调 查</a>
+    <div class="hint-text">
+      <span class="blink-dot"></span>
+      线索散落在看似普通的网页中，仔细观察每一个细节
+    </div>
+  </div>
+
+  <!-- 系统日志 -->
+  <div class="sys-log" id="sysLog">
+  </div>
+
+</div>
+
+<!-- ARG隐藏线索 -->
+<div class="arg-hidden">
+  <!-- 源代码注释是第一个习惯 -->
+  <!-- C.M. 曾说过：一切开始于绿色 -->
+  <!-- 如果你还没准备好，请不要继续 -->
+</div>
+
+<script>
+// ===== 邮件内容（打字效果） =====
+const emailLines = [
+  { text: '你好，陌生人。', delay: 800, pause: 600 },
+  { text: '', delay: 0, pause: 400 },
+  { text: '我不知道你是谁，但我没有别的选择了。', delay: 50, pause: 500 },
+  { text: '', delay: 0, pause: 300 },
+  { text: '我叫陈默。或者说，我曾经是陈默。', delay: 50, pause: 600 },
+  { text: '在源生生物科技工作三年后，我发现了一个我不该看到的真相。', delay: 50, pause: 500 },
+  { text: '', delay: 0, pause: 300 },
+  { text: '他们对外宣称在进行基因治疗研究——治愈遗传病，拯救生命。听起来很伟大，对吧？', delay: 50, pause: 500 },
+  { text: '', delay: 0, pause: 300 },
+  { text: '但地下实验室里的东西……', delay: 60, pause: 800 },
+  { text: '那不是治疗。', delay: 80, pause: 600 },
+  { text: '那是对人的', delay: 60, pause: 200 },
+  { text: '改造。', delay: 120, class: 'highlight', pause: 1000 },
+  { text: '', delay: 0, pause: 400 },
+  { text: '我向公司高层发出了最后通牒：要么公开真相，要么我将把一切公之于众。', delay: 50, pause: 500 },
+  { text: '', delay: 0, pause: 300 },
+  { text: '三天后，我从所有人的记忆中消失了。', delay: 60, pause: 800 },
+  { text: '我的工牌失效了，我的邮箱被注销了，我的手机号变成了空号。', delay: 50, pause: 500 },
+  { text: '甚至我的公寓里住进了一个我不认识的人，他说他住这里已经两年了。', delay: 50, pause: 600 },
+  { text: '', delay: 0, pause: 300 },
+  { text: '他们不杀人。他们让你', delay: 60, pause: 200 },
+  { text: '从未存在过。', delay: 100, class: 'highlight', pause: 1000 },
+  { text: '', delay: 0, pause: 400 },
+  { text: '在消失之前，我把证据拆成了碎片，藏在互联网的角落——一些看似普通的网站里。', delay: 50, pause: 500 },
+  { text: '每一个网站都藏着一段密码碎片。', delay: 50, pause: 500 },
+  { text: '找到所有碎片，拼出完整密码，你就能进入源生生物的内网。', delay: 50, pause: 500 },
+  { text: '那里有全部的真相。', delay: 70, pause: 600 },
+  { text: '', delay: 0, pause: 300 },
+  { text: '我不能再多说了。他们在监视每一条线路。', delay: 50, pause: 500 },
+  { text: '但我相信你能找到它们。', delay: 60, pause: 500 },
+  { text: '那些看似正常的东西里，藏着最不正常的秘密。', delay: 55, pause: 600 },
+  { text: '', delay: 0, pause: 400 },
+  { text: '祝你好运。', delay: 80, pause: 300 },
+  { text: '——也给那些再也无法说话的人。', delay: 60, pause: 800 },
+  { text: '', delay: 0, pause: 300 },
+  { text: '陈默', delay: 100, class: 'signature name', pause: 200 },
+  { text: '2024.11.07 — 在消失之前', delay: 60, class: 'timestamp', pause: 0 },
+];
+
+const emailBody = document.getElementById('emailBody');
+let lineIndex = 0;
+
+function typeLine() {
+  if (lineIndex >= emailLines.length) {
+    // 全部打完，显示操作区
+    setTimeout(() => {
+      document.getElementById('actionArea').style.display = 'block';
+      startSysLog();
+    }, 1000);
+    return;
+  }
+
+  const line = emailLines[lineIndex];
+  lineIndex++;
+
+  if (line.text === '') {
+    // 空行
+    const br = document.createElement('br');
+    emailBody.appendChild(br);
+    setTimeout(typeLine, line.pause);
+    return;
+  }
+
+  // 创建行元素
+  const p = document.createElement('p');
+  if (line.class) {
+    if (line.class.includes(' ')) {
+      line.class.split(' ').forEach(c => p.classList.add(c));
+    } else {
+      p.classList.add(line.class);
+    }
+  }
+  p.style.marginBottom = '4px';
+  emailBody.appendChild(p);
+
+  if (line.delay === 0) {
+    p.textContent = line.text;
+    setTimeout(typeLine, line.pause);
+  } else {
+    // 逐字打字
+    let charIndex = 0;
+    const chars = line.text.split('');
+    function typeChar() {
+      if (charIndex < chars.length) {
+        p.textContent += chars[charIndex];
+        charIndex++;
+        setTimeout(typeChar, line.delay + Math.random() * 30);
+      } else {
+        setTimeout(typeLine, line.pause);
+      }
+    }
+    typeChar();
+  }
+}
+
+// 页面加载后1秒开始打字
+setTimeout(typeLine, 1000);
+
+// ===== 系统日志（底部装饰） =====
+const logMessages = [
+  { text: '> 正在分析发件人IP...', delay: 2000, class: '' },
+  { text: '> 错误：无法追踪 — 连接经过 17 个匿名节点', delay: 2500, class: 'warning-text' },
+  { text: '> 检测到邮件加密层：AES-256', delay: 1500, class: '' },
+  { text: '> 附件扫描：发现 0 个文件 — 证据已被碎片化分发', delay: 2000, class: '' },
+  { text: '> 警告：此邮件可能包含敏感信息，继续阅读风险自担', delay: 3000, class: 'error-text' },
+  { text: '> 已记录访问者指纹... √', delay: 2000, class: 'warning-text' },
+];
+
+function startSysLog() {
+  const logContainer = document.getElementById('sysLog');
+  let i = 0;
+
+  function addLog() {
+    if (i >= logMessages.length) return;
+    const msg = logMessages[i];
+    const div = document.createElement('div');
+    div.className = 'log-line ' + msg.class;
+    div.textContent = msg.text;
+    div.style.animationDelay = '0s';
+    logContainer.appendChild(div);
+    i++;
+    setTimeout(addLog, msg.delay);
+  }
+
+  addLog();
+}
+
+// ===== ARG：控制台线索 =====
+console.log('%c [PROJECT SILENCE] — 陈默的求救信号 ', 'background: #0a0a0f; color: #00ff41; font-size: 14px; padding: 8px;');
+console.log('%c 提示：这封邮件只是一个开始。真相藏在那些看似普通的网站里。 ', 'color: #ffbf00; font-size: 12px;');
+console.log('%c 第一个线索：绿色是通往真相的入口 ', 'color: #00ff41; font-size: 11px;');
+
+// ===== ARG：Konami Code =====
+let konamiBuffer = [];
+const konamiCode = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','KeyB','KeyA'];
+document.addEventListener('keydown', (e) => {
+  konamiBuffer.push(e.code);
+  if (konamiBuffer.length > 10) konamiBuffer.shift();
+  if (JSON.stringify(konamiBuffer) === JSON.stringify(konamiCode)) {
+    konamiBuffer = [];
+    // 彩蛋：显示陈默的隐藏消息
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.95);z-index:10000;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#00ff41;font-family:monospace;';
+    overlay.innerHTML = `
+      <div style="font-size:18px;margin-bottom:20px;text-align:center;line-height:2;max-width:500px;padding:20px;">
+        <div style="color:#ffbf00;margin-bottom:16px;">🔓 彩蛋解锁 — 陈默的备注</div>
+        你找到了这个，说明你足够细心。<br>
+        记住这个格式：<span style="color:#ff3333;">XXXXXX-XXXXX-XXXXXXX</span><br>
+        每一段碎片来自一个不同的网站。<br>
+        从<span style="color:#00ff41;">绿色</span>开始，到<span style="color:#ff3333;">沉默</span>结束。<br><br>
+        <span style="color:#555;font-size:12px;">按任意键关闭</span>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    overlay.addEventListener('keydown', () => overlay.remove());
+    overlay.tabIndex = 0;
+    overlay.focus();
+  }
+});
+
+// ===== ARG：停留30秒触发 =====
+setTimeout(() => {
+  console.log('%c [信号截获] ...有人在看着你。别回头。继续找。 ', 'color: #ff3333; font-size: 12px;');
+}, 30000);
+
+// ===== ARG：页面标题闪烁提示 =====
+let titleToggle = false;
+setInterval(() => {
+  if (document.hidden) {
+    document.title = titleToggle ? '⚠ 有人正在监视...' : 'PROJECT SILENCE';
+    titleToggle = !titleToggle;
+  } else {
+    document.title = 'PROJECT SILENCE';
+  }
+}, 2000);
+</script>
+
+</body>
+</html>
